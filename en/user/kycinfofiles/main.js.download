@@ -1,0 +1,1254 @@
+/******/ (() => { // webpackBootstrap
+/******/ 	var __webpack_modules__ = ([
+/* 0 */,
+/* 1 */
+/***/ (() => {
+
+
+window.isTouchDevice = function () {
+    return (('ontouchstart' in window) ||
+      (navigator.maxTouchPoints > 0) ||
+      (navigator.msMaxTouchPoints > 0));
+};
+
+window.getWindowWidth = function () {
+    return document.body.getBoundingClientRect().width;
+};
+
+window.get_device_type = function() {
+    if (navigator.userAgent.includes("Android")) {
+        return {
+            'type' : 'device-mobile',
+            'os' : 'device-android'
+        };
+    }
+
+    if ( navigator.userAgent.includes("iPhone") || navigator.userAgent.includes("iPad") || navigator.userAgent.includes("iPod")) {
+        return {
+            'type' : 'device-mobile',
+            'os' : 'device-ios'
+        };
+    }
+
+    return {
+        'type' : 'device-desktop',
+        'os' : 'device-desktop'
+    };
+};
+
+window.device_body_class = function() {
+    let timerId;
+
+    function set_body_class_for_device () {
+        clearTimeout(timerId);
+        timerId = setTimeout(function() {
+            const device = get_device_type();
+            if (document.body.etoroDeviceType === device.type) {
+                return;
+            }
+
+            const body = document.body;
+            body.classList.remove(body.etoroDeviceType, body.etoroDeviceOS);
+            body.classList.add(device.type, device.os);
+            body.etoroDeviceType = device.type;
+            body.etoroDeviceOS = device.os;
+        }, 500);
+    }
+
+    set_body_class_for_device();
+    const resizeObserver = new ResizeObserver(set_body_class_for_device);
+    resizeObserver.observe(document.body);
+};
+
+window.getCookie = function( name ) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split( `; ${name}=` );
+    if (parts.length === 2) {
+        return parts.pop().split( ';' ).shift();
+    }
+};
+
+window.setCookie = function (c_name, value, exdays) {
+    let exdate = new Date();
+    exdate.setDate(exdate.getDate() + exdays);
+    let c_value = encodeURIComponent(value) +
+      ((exdays == null) ? '' : '; expires=' + exdate.toUTCString());
+    document.cookie = c_name + '=' + c_value + ';path=/';
+};
+
+window.deleteCookie = function (name) {
+    setCookie(name, '', -1);
+};
+
+window.debounce = (func, delay) => {
+    let inDebounce;
+
+    return function() {
+        const context = this;
+        const args = arguments;
+        clearTimeout(inDebounce);
+        inDebounce = setTimeout(() => func.apply(context, args), delay);
+    };
+};
+
+window.getOffsetForElements = function () {
+    const styles = getComputedStyle(document.body);
+    const offsetForAnchors = parseInt(styles.getPropertyValue('--content-offset'), 10);
+    return offsetForAnchors;
+}
+
+
+window.passiveIfSupported = false;
+
+try {
+    window.addEventListener(
+      "lmTestPassive",
+      null,
+      Object.defineProperty({}, "passive", {
+          get() {
+              window.passiveIfSupported = { passive: true };
+          },
+      })
+    );
+} catch (err) {}
+
+/***/ }),
+/* 2 */
+/***/ (() => {
+
+/*************************
+ * modernizr 3.6.0 (Custom Build)
+ * https://modernizr.com/download/?-touchevents-setclasses
+ ************************/
+!function(e,n,t){function o(e,n){return typeof e===n}function s(){var e,n,t,s,a,i,r;for(var l in c)if(c.hasOwnProperty(l)){if(e=[],n=c[l],n.name&&(e.push(n.name.toLowerCase()),n.options&&n.options.aliases&&n.options.aliases.length))for(t=0;t<n.options.aliases.length;t++)e.push(n.options.aliases[t].toLowerCase());for(s=o(n.fn,"function")?n.fn():n.fn,a=0;a<e.length;a++)i=e[a],r=i.split("."),1===r.length?Modernizr[r[0]]=s:(!Modernizr[r[0]]||Modernizr[r[0]]instanceof Boolean||(Modernizr[r[0]]=new Boolean(Modernizr[r[0]])),Modernizr[r[0]][r[1]]=s),f.push((s?"":"no-")+r.join("-"))}}function a(e){var n=p.className,t=Modernizr._config.classPrefix||"";if(h&&(n=n.baseVal),Modernizr._config.enableJSClass){var o=new RegExp("(^|\\s)"+t+"no-js(\\s|$)");n=n.replace(o,"$1"+t+"js$2")}Modernizr._config.enableClasses&&(n+=" "+t+e.join(" "+t),h?p.className.baseVal=n:p.className=n)}function i(){return"function"!=typeof n.createElement?n.createElement(arguments[0]):h?n.createElementNS.call(n,"http://www.w3.org/2000/svg",arguments[0]):n.createElement.apply(n,arguments)}function r(){var e=n.body;return e||(e=i(h?"svg":"body"),e.fake=!0),e}function l(e,t,o,s){var a,l,f,c,d="modernizr",u=i("div"),h=r();if(parseInt(o,10))for(;o--;)f=i("div"),f.id=s?s[o]:d+(o+1),u.appendChild(f);return a=i("style"),a.type="text/css",a.id="s"+d,(h.fake?h:u).appendChild(a),h.appendChild(u),a.styleSheet?a.styleSheet.cssText=e:a.appendChild(n.createTextNode(e)),u.id=d,h.fake&&(h.style.background="",h.style.overflow="hidden",c=p.style.overflow,p.style.overflow="hidden",p.appendChild(h)),l=t(u,e),h.fake?(h.parentNode.removeChild(h),p.style.overflow=c,p.offsetHeight):u.parentNode.removeChild(u),!!l}var f=[],c=[],d={_version:"3.6.0",_config:{classPrefix:"",enableClasses:!0,enableJSClass:!0,usePrefixes:!0},_q:[],on:function(e,n){var t=this;setTimeout(function(){n(t[e])},0)},addTest:function(e,n,t){c.push({name:e,fn:n,options:t})},addAsyncTest:function(e){c.push({name:null,fn:e})}},Modernizr=function(){};Modernizr.prototype=d,Modernizr=new Modernizr;var u=d._config.usePrefixes?" -webkit- -moz- -o- -ms- ".split(" "):["",""];d._prefixes=u;var p=n.documentElement,h="svg"===p.nodeName.toLowerCase(),m=d.testStyles=l;Modernizr.addTest("touchevents",function(){var t;if("ontouchstart"in e||e.DocumentTouch&&n instanceof DocumentTouch)t=!0;else{var o=["@media (",u.join("touch-enabled),("),"heartz",")","{#modernizr{top:9px;position:absolute}}"].join("");m(o,function(e){t=9===e.offsetTop})}return t}),s(),a(f),delete d.addTest,delete d.addAsyncTest;for(var v=0;v<Modernizr._q.length;v++)Modernizr._q[v]();e.Modernizr=Modernizr}(window,document);
+
+/***/ }),
+/* 3 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ mainHeader)
+/* harmony export */ });
+/*************************
+ * Header
+ ************************/
+function mainHeader() {
+    let lastScrollY = 0;
+    let scrollPosition = 0;
+
+
+    if (window.scrollY > 1) {
+        document.body.classList.add('stick-header');
+    }
+
+    window.addEventListener('scroll', function() {
+        const scrollDelta = 100;
+        const scrollDirection = (lastScrollY > window.scrollY) ? 'up' : 'down';
+        lastScrollY = window.scrollY;
+
+        if ( scrollDirection === 'up' &&  scrollPosition - window.scrollY > scrollDelta ) {
+            document.body.dataset.scrollDirection = 'up';
+            scrollPosition = window.scrollY;
+        }
+
+        if ( scrollDirection === 'down' &&   window.scrollY - scrollPosition > scrollDelta ) {
+            document.body.dataset.scrollDirection = 'down';
+            scrollPosition = window.scrollY;
+        }
+
+        if (window.scrollY > 1) {
+            document.body.classList.add('stick-header');
+        } else {
+            document.body.classList.remove('stick-header');
+        }
+    });
+
+    /*====================================  Top Navigation - tracking  ====================================*/
+    const menuLinks = document.querySelectorAll('#e-header a');
+
+    if (!menuLinks) {
+        return;
+    }
+
+
+    for (let i = 0; i < menuLinks.length; i++) {
+
+        if (menuLinks[i].children.length && menuLinks[i].children[0].tagName === 'IMG') {
+            // wpml languages menu with images - be careful when switch to svg version
+            continue;
+        }
+
+        const href = menuLinks[i].getAttribute('href');
+
+        if (href && href.length > 1) { // ignore href with only "#" in href
+            menuLinks[i].classList.add('trck2mixp');
+            menuLinks[i].setAttribute('data-title', menuLinks[i].textContent);
+        }
+    }
+
+    const academyPrefix = isAcademyPage ? 'Academy ' : '';
+    etoroTracking.track_link('.trck2mixp', academyPrefix + 'Nav Bar - Link Click', function () {
+        return {
+            LinkTitle: this.getAttribute('data-title'),
+        };
+    });
+}
+
+/***/ }),
+/* 4 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ langChooser)
+/* harmony export */ });
+function langChooser() {
+    const langChoseBtns = document.querySelectorAll('.e-lang-choose');
+    const langPopup = document.getElementById('language-switcher');
+    const langPopupActiveClass= 'active';
+    const langActiveHtmlClass = 'lang-popup-active';
+
+    if (!langChoseBtns.length || !langPopup) {
+        return;
+    }
+
+    const handleLangPopupClick = function(e) {
+        e.preventDefault();
+        if (langPopup.classList.contains(langPopupActiveClass)) {
+            langPopup.classList.remove(langPopupActiveClass);
+            document.documentElement.classList.remove(langActiveHtmlClass);
+        } else {
+            langPopup.classList.add(langPopupActiveClass);
+            document.documentElement.classList.add(langActiveHtmlClass);
+        }
+    }
+
+    for (let i = 0; i < langChoseBtns.length; i++) {
+        langChoseBtns[i].addEventListener('click', handleLangPopupClick);
+    }
+
+    const closeLangPopup = document.querySelector('.close-lang-switcher');
+    if (closeLangPopup) {
+        closeLangPopup.addEventListener('click', handleLangPopupClick);
+    }
+}
+
+/***/ }),
+/* 5 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ mobileMenuButtons)
+/* harmony export */ });
+/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6);
+
+
+function mobileMenuButtons() {
+    const mobileMenuBtn = document.getElementById(_constants__WEBPACK_IMPORTED_MODULE_0__.MOBILE_MENU_BTN_ID);
+    const mobileMenuCloseBtn = document.getElementById(_constants__WEBPACK_IMPORTED_MODULE_0__.MOBILE_MENU_CLOSE_BTN_ID);
+    const navOpenClass = 'nav_open';
+
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', function () {
+
+            if (document.documentElement.classList.contains(navOpenClass)) {
+                document.documentElement.classList.remove(navOpenClass);
+                this.setAttribute('aria-expanded', 'false');
+                this.setAttribute('aria-label', this.dataset.collapsed);
+            } else {
+                document.documentElement.classList.add(navOpenClass);
+                this.setAttribute('aria-expanded', 'true');
+                this.setAttribute('aria-label', this.dataset.expanded);
+            }
+
+            if (getWindowWidth() >= 768) {
+                document.body.classList.toggle('menu_table_open'); //@TODO: check this case
+            }
+        });
+    }
+
+    if (mobileMenuCloseBtn) {
+        mobileMenuCloseBtn.addEventListener('click', function () {
+
+            if (document.documentElement.classList.contains(navOpenClass)) {
+                document.documentElement.classList.remove(navOpenClass);
+
+                if (mobileMenuBtn) {
+                    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                    mobileMenuBtn.setAttribute('aria-label', mobileMenuBtn.dataset.collapsed);
+                }
+            }
+
+            if (getWindowWidth() >= 768) {
+                document.body.classList.remove('menu_table_open'); //@TODO: check this case
+            }
+
+        });
+    }
+}
+
+
+/***/ }),
+/* 6 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   MENU_WRAPPER_ID: () => (/* binding */ MENU_WRAPPER_ID),
+/* harmony export */   MOBILE_MENU_BTN_ID: () => (/* binding */ MOBILE_MENU_BTN_ID),
+/* harmony export */   MOBILE_MENU_CLOSE_BTN_ID: () => (/* binding */ MOBILE_MENU_CLOSE_BTN_ID)
+/* harmony export */ });
+
+const MENU_WRAPPER_ID = 'main-navigation';
+const MOBILE_MENU_BTN_ID = 'mobile-menu-btn';
+const MOBILE_MENU_CLOSE_BTN_ID = 'mobile-menu-close-btn';
+
+
+
+/***/ }),
+/* 7 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ mainHeaderSearch)
+/* harmony export */ });
+// тут старий код з пошуку в вордпресі, а треба уніфікувати з пошуком на хоумпейджі
+function mainHeaderSearch() {
+
+    const searchForm = document.getElementById('search-form');
+    const headerSearchClose = document.getElementById('closed_icon');
+    const headerSearchInput = document.getElementById('search-input');
+    const searchActiveClass = 'search_active';
+
+    if ( !(searchForm && headerSearchInput && headerSearchClose) ) {
+        return;
+    }
+
+    searchForm.addEventListener("submit", function(e){
+        e.preventDefault();
+
+        const reportValidity = this.reportValidity ? this.reportValidity() : true;
+        if (reportValidity) {
+            window.location.href = searchForm.getAttribute('action') + headerSearchInput.value;
+            return false;
+        }
+
+    });
+
+
+    document.querySelector('.search-cta').addEventListener('click', function(e) {
+        document.body.classList.add(searchActiveClass);
+        document.getElementById('e-header').classList.add('ov-hidden');
+
+        setTimeout(function() {
+            headerSearchInput.focus();
+        }, 500);
+    });
+
+    headerSearchClose.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        //clear on first click
+        if (headerSearchInput.value) {
+            headerSearchInput.value = '';
+            return;
+        }
+
+        //close search when search input is empty
+        document.body.classList.remove(searchActiveClass);
+        setTimeout(function(){
+            headerSearchInput.blur();
+            document.getElementById('e-header').classList.remove('ov-hidden');
+        }, 500);
+    });
+
+    if (document.body.classList.contains('search-results')) {
+        const wpmlTranslations = document.querySelectorAll('#language-switcher .list a');
+        if (!wpmlTranslations) {
+            return;
+        }
+
+        for (let i = 0; i < wpmlTranslations.length; i++) {
+            wpmlTranslations[i].href = wpmlTranslations[i].href.replace('?s=', 'search/');
+        }
+    }
+}
+
+
+
+/***/ }),
+/* 8 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ shadowsOnScroll)
+/* harmony export */ });
+
+function shadowsOnScroll(element) {
+
+    const box = document.querySelector(element);
+    const debug = false;
+    let inProgress = false;
+
+    if (!box) {
+        return;
+    }
+
+    function shadowedBox() {
+        if (inProgress) {
+            return;
+        }
+
+        if (debug) {
+            document.getElementById('scrollPosition').innerText = (box.scrollHeight - box.scrollTop - box.clientHeight) +  " " + box.scrollTop;
+        }
+
+        inProgress = true;
+
+        if (box.scrollHeight > box.clientHeight) {
+            box.classList.add("scrollbarred");
+            box.classList.remove("no-scrollbarred");
+        } else {
+            box.classList.add("no-scrollbarred");
+            box.classList.remove("scrollbarred");
+        }
+
+        if (box.clientHeight < box.scrollHeight && box.scrollTop > 1) {
+            box.classList.add("shadow-top");
+        } else {
+            box.classList.remove("shadow-top");
+        }
+
+        if (box.scrollHeight - box.scrollTop - box.clientHeight < 1) {
+            box.classList.remove("shadow-bottom");
+        } else {
+            box.classList.add("shadow-bottom");
+        }
+
+        inProgress = false;
+    }
+
+    shadowedBox();
+
+    const debouncedShadowedBox = window.debounce(shadowedBox, 200);
+
+    window.addEventListener("resize", debouncedShadowedBox);
+
+    box.addEventListener("scroll", shadowedBox);
+
+    const resizeObserver = new ResizeObserver(shadowedBox);
+    resizeObserver.observe(box);
+    if (box.children.length > 0) {
+        for (let i = 0; i < box.children.length; i++) {
+            resizeObserver.observe(box.children[i]);
+        }
+    }
+}
+
+/***/ }),
+/* 9 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ academyHeaderSearchComponent)
+/* harmony export */ });
+function academyHeaderSearchComponent(){
+
+    let search_filter_changed = false;
+    let typingTimer;
+
+    const doneTypingInterval = 1000;
+    const not_found_class = 'not-found';
+    const no_more_class = 'no-more';
+    const loading_class = 'loading';
+    const locked_class = 'locked_ui';
+    const active_class = 'active';
+    const search_string_cookie_name = 'search_string';
+
+
+    const header_search_items_wrapper = document.querySelector('.eahs-items-wrapper');
+    const header_search_field = document.getElementById('eahs-field');
+    const header_academy_more_div = document.getElementById('eahs-more');
+    const header_academy_search_string = document.getElementById('eahs-string');
+    const header_academy_items = document.getElementById('eahs-items');
+
+    if (!header_search_field) {
+        return;
+    }
+
+    let header_search_field_value = header_search_field.value ?? '';
+
+    if(header_search_field && header_search_field.value) {
+        header_search_field.value = '';
+    }
+
+    const searchCTA = document.getElementById('search-cta');
+    if (searchCTA) {
+        searchCTA.addEventListener('click', function () {
+            document.body.classList.add('ac-search_active');
+            header_search_field.focus();
+        });
+    }
+
+    function attach_mixpanel_tracker() {
+        etoroTracking.track_link("[data-mixp]:not([x-bind])",'Academy - Click', function () {
+            return {
+                Location: this.getAttribute('data-location'),
+                ClickedOn: this.getAttribute('data-mixp'),
+                LinkTitle: this.getAttribute('data-title'),
+                LinkUrl: this.getAttribute('data-url')
+            };
+        });
+    }
+
+
+    function academy_get_filtered_results(e) {
+        if (typeof e !== 'undefined') {
+            e.preventDefault();
+        }
+        if (!search_filter_changed) {
+            return;
+        }
+
+        let formData = {
+            header : 1,
+            language : academy.lang,
+            page_id : academy.page_id,
+        };
+
+        if (search_filter_changed) {
+            formData.search_filter_changed = true;
+        }
+
+        if (header_search_field && header_search_field.value) {
+            formData.search_input = header_search_field.value;
+        }
+
+        header_academy_more_div.className = 'eahs-more ' + loading_class;
+
+        const searchParams = new URLSearchParams(formData);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", "/wp-content/themes/etoro/cached-ajax/academy.php?" + searchParams.toString());
+        xhr.setRequestHeader("Content-Type", "application/json");
+
+        xhr.onload = function () {
+            if (xhr.status === 200) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+
+                    search_filter_changed = false;
+
+                    const count = data.count + data.courses_count;
+
+                    if (count > 0) {
+                        header_academy_more_div.classList.remove(not_found_class);
+                        header_academy_items.innerHTML = '';
+                    }
+
+                    if (count === 0) {
+                        header_academy_items.innerHTML = '';
+                        header_academy_more_div.classList.add(not_found_class);
+                    }
+
+                    if (data.html) {
+                        header_academy_items.innerHTML = data.html;
+                        header_academy_search_string.innerHTML = header_search_field.value;
+
+                        setCookie(search_string_cookie_name, header_search_field.value, 1);
+
+                        attach_mixpanel_tracker();
+
+                    }
+                } catch (e) {
+                    console.log(e);
+                }
+
+            }
+
+            header_academy_more_div.classList.remove(loading_class);
+            header_academy_items.classList.remove(locked_class);
+        };
+
+        xhr.send();
+    }
+
+    let prevSearchInputValue = (header_search_field) ? header_search_field.value : '';
+
+    function removeParamFromURL() { //@TODO: ask Evhenii why we need this
+        const urlObj = new URL( window.location );
+        if ( ! urlObj.search ) {
+            return;
+        }
+        urlObj.search = '';
+        window.history.replaceState( null, null, urlObj.toString() );
+    }
+
+    function run_search() {
+        search_filter_changed = true;
+        removeParamFromURL();
+        header_academy_items.classList.add(locked_class);
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(academy_get_filtered_results, doneTypingInterval);
+    }
+
+    header_search_field.addEventListener('keyup', function () {
+        header_search_items_wrapper.classList.add(active_class);
+        header_search_field.classList.add(active_class);
+        if (prevSearchInputValue === header_search_field.value) {
+            header_academy_items.classList.remove(locked_class);
+            return;
+        }
+
+        if (header_search_field.value === '') {
+            this.classList.remove(active_class);
+            header_academy_items.innerHTML = '';
+            header_academy_more_div.classList.add(no_more_class);
+            header_academy_more_div.classList.remove(not_found_class);
+            return;
+        }
+        prevSearchInputValue = header_search_field.value;
+        run_search();
+    });
+
+    header_search_field.addEventListener('focusout', function () {
+        const header_search_field_trim_value = header_search_field.value.trim();
+
+        if (header_search_field_trim_value.length > 0 && header_search_field_value !== header_search_field_trim_value) {
+            header_search_field_value = header_search_field_trim_value;
+            etoroTracking.track('Academy Search', { SearchFor: header_search_field_trim_value });
+        }
+    });
+
+    header_search_field.addEventListener('keydown', function () {
+        clearTimeout(typingTimer);
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && header_search_field.classList.contains(active_class) && header_search_field.value) {
+            setCookie(search_string_cookie_name, header_search_field.value, 1);
+            go_to_all_search_results(e);
+        }
+    });
+
+    const header_search_input_clear = document.getElementById('eahs-clear');
+
+    function headerSearchInputClear(e) {
+        e.preventDefault();
+
+        header_academy_items.innerHTML = '';
+        header_academy_more_div.classList.add('hidden');
+
+        if (header_search_field.value) {
+            header_search_field.value = '';
+            return;
+        }
+
+        header_search_items_wrapper.classList.remove(active_class);
+        document.body.classList.remove('ac-search_active');
+        header_search_field.classList.remove(active_class);
+    }
+
+    header_search_input_clear.addEventListener('click', headerSearchInputClear);
+    document.getElementById('mobile-menu-close-btn').addEventListener('click', headerSearchInputClear);
+
+    function go_to_all_search_results(e) {
+        e.preventDefault();
+        const language = getCurrentLang();
+        const currentLanguagePath =  language !== 'en' ? '/' + language : '';
+
+        window.location.href = window.location.origin + currentLanguagePath + '/academy/academy-search/';
+    }
+
+    const header_academy_search_all = document.getElementById('e-ac-search-all-ac-items');
+
+    header_academy_search_all.addEventListener('click', function(e) {
+        etoroTracking.track('Academy - Click', {ClickedOn:"show-more-on-search-page"});
+        go_to_all_search_results(e);
+    });
+
+};
+
+/***/ }),
+/* 10 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _constants__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(6);
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (() => {
+    const MOBILE_MENU_BREAKPOINT = 1024;
+
+    function mobileMenuItemClick (e) {
+        const isMobileMenu = window.matchMedia('(max-width: ' + MOBILE_MENU_BREAKPOINT + 'px)').matches;
+
+        if (!isMobileMenu) {
+            return;
+        }
+
+        e.preventDefault();
+
+        for (let i = this.parentNode.parentNode.children.length - 1; i >= 0; i--) {
+            if (this.parentNode.parentNode.children[i] === this.parentNode) {
+                this.parentNode.classList.toggle('lvl-1-open');
+                continue;
+            }
+            this.parentNode.parentNode.children[i].classList.remove('lvl-1-open');
+        }
+
+    }
+
+    const topLevelMenuItems = document.querySelectorAll('.e-header .menu-item-has-children > .main-menu-item-heading');
+    if (topLevelMenuItems.length) {
+        for (let i = topLevelMenuItems.length - 1; i >= 0; i--) {
+            topLevelMenuItems[i].addEventListener('click', mobileMenuItemClick);
+        }
+    }
+
+    const firstLevelItems = document.querySelectorAll('#' +_constants__WEBPACK_IMPORTED_MODULE_0__.MENU_WRAPPER_ID + ' > ul > li');
+    if (!firstLevelItems.length) {
+        return;
+    }
+
+    firstLevelItems.forEach(function (item) {
+        if (item.nextElementSibling && item.nextElementSibling.classList.contains('menu-start-bracket')) {
+            item.classList.add('before-menu-with-brackets');
+        }
+    });
+});
+
+
+/***/ }),
+/* 11 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((options = {}) => {
+
+    options.offset = options.offset || 0;
+
+    // array of hashes which doesn't need to be used for Smooth Scroll
+    options.excludes = options.excludes || [];
+
+    const trimLastSlash = function (str) {
+        if (str.charAt(str.length - 1) === "/") {
+            str = str.substr(0, str.length - 1);
+        }
+        return str;
+    }
+
+    const isCurrentPageLink = function (link) {
+        return trimLastSlash(window.location.pathname) + window.location.search === trimLastSlash(link.pathname) + link.search;
+    };
+
+    const getParentAnchor = function (element) {
+        while (element !== null) {
+            if (element.tagName && element.tagName.toUpperCase() === "A") {
+                return element;
+            }
+            element = element.parentNode;
+        }
+        return null;
+    };
+    
+    const isExcludedFromSmoothScroll = function (hash, excludesArray) {
+        for (const excludedHash of excludesArray) {
+            if (hash.indexOf(excludedHash) !== -1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    document.body.addEventListener('click', function(e) {
+        const anchor = getParentAnchor(e.target);
+
+        if (anchor === null || !anchor.hash || anchor.hash === '#' || !isCurrentPageLink(anchor) || isExcludedFromSmoothScroll(anchor.hash, options.excludes) ) {
+            return;
+        }
+
+        const element = document.getElementById(anchor.hash.substring(1));
+        if (!element) {
+            return;
+        }
+
+        e.preventDefault();
+
+        const offset = (typeof options.offset === 'function') ? options.offset() : options.offset;
+
+        const y = element.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({top: y, behavior: 'smooth'});
+    });
+
+});
+
+/***/ }),
+/* 12 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ contentVisibilityByCountry)
+/* harmony export */ });
+/**
+ * Decide which part of content to show and which to hide based on the visitor's country.
+ * The country is set in the global eToroMarketingData object by the regulations.js script.
+ */
+function contentVisibilityByCountry() {
+    function showContentForVisitorFromSpecificCountry() {
+        const contentToShow = document.querySelectorAll('.show-if-country-' + eToroMarketingData.countryId);
+        if (contentToShow.length) {
+            contentToShow.forEach(element => {
+                element.classList.remove('show-if-country');
+            });
+        }
+
+        const contentToRemove = document.querySelectorAll('.show-if-country');
+        if (!contentToRemove.length) {
+            return;
+        }
+        contentToRemove.forEach(element => {
+            element.remove();
+        });
+    }
+
+    function removeContentForVisitorFromSpecificCountry() {
+
+        const contentToRemove = document.querySelectorAll('.remove-if-country-' + eToroMarketingData.countryId);
+        if (contentToRemove.length) {
+            contentToRemove.forEach(element => {
+                element.remove();
+            });
+        }
+
+        const contentToShow = document.querySelectorAll('.remove-if-country');
+        if (contentToShow.length) {
+            contentToShow.forEach(element => {
+                element.classList.remove('remove-if-country');
+            });
+        }
+    }
+
+    if (eToroMarketingData.countryId && typeof eToroMarketingData.countryId === 'number') {
+        showContentForVisitorFromSpecificCountry();
+        removeContentForVisitorFromSpecificCountry();
+    } else {
+        document.addEventListener('definedCountryAndRegulation', function () {
+            showContentForVisitorFromSpecificCountry();
+            removeContentForVisitorFromSpecificCountry();
+        });
+    }
+}
+
+
+/***/ }),
+/* 13 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ trackCtaClick)
+/* harmony export */ });
+function trackCtaClick() {
+
+    const ctaClickEventName = isAcademyPage ? 'Academy - Click' : 'CTA Click';
+
+    function getCtaColor(element) {
+        const buttonsColors = {
+            'e-cta-primary': 'Green',
+            'e-cta-alternative': 'Dark Blue',
+            'e-cta_dark': 'Dark Blue',
+            'e-cta-primary-bordered': 'Green Bordered',
+            'e-cta__alt': 'Green Bordered',
+            'e-cta-alternative-bordered': 'Dark Blue Bordered',
+            'e-cta__alt_dark': 'Dark Blue Bordered',
+            'e-cta-white': 'White',
+            'e-cta__alt_white': 'White Bordered',
+            'e-cta-white-bordered': 'White Bordered',
+        };
+
+        const classListArray = Object.values(element.classList);
+        const ctaClassName = classListArray.filter((classNameItem) => {
+            return classNameItem.startsWith('e-cta-') || classNameItem.startsWith('e-cta_');
+        });
+
+        if (ctaClassName.length && buttonsColors[ctaClassName]) {
+            return buttonsColors[ctaClassName];
+        }
+
+        return 'Green';
+    }
+
+    function getCustomMixpanelAttributes(element, elementTitle) {
+        const dataAttributes = element.dataset;
+        let mixpanelAttributes = {};
+        if (dataAttributes) {
+            mixpanelAttributes.Location = dataAttributes.location ?? 'N/A';
+            mixpanelAttributes.LinkTitle = dataAttributes.title ?? elementTitle;
+            for (const [key, value] of Object.entries(dataAttributes)) {
+                if (key === 'title' || key === 'location') {
+                    continue;
+                }
+                mixpanelAttributes[key] = value;
+            }
+        }
+        return mixpanelAttributes;
+    }
+
+    function addTrackToAnchorCta() {
+        const ctas = document.querySelectorAll('a.e-cta');
+        if (!ctas) {
+            return;
+        }
+        ctas.forEach((cta) => {
+            if(cta.href === '') {
+                return;
+            }
+
+            //  data-not-default-mixpaneled="true"
+            if (cta.dataset.notDefaultMixpaneled) {
+                return;
+            }
+            if (cta.mixpaneled) {
+                return;
+            }
+
+            try {
+                cta.mixpaneled = true;
+                mixpanel.track_links(cta, ctaClickEventName, function() {
+                    const ctaTitle = (isAcademyPage && cta.href.includes('/accounts/sign-up')) ? 'Sign up' : cta.textContent.trim();
+                    const defaultMixpanelAttributes = {
+                        ClickedOn: 'CTA',
+                        LinkTitle: ctaTitle,
+                        CTAColor: getCtaColor(cta),
+                    };
+
+                    return Object.assign({}, defaultMixpanelAttributes, getCustomMixpanelAttributes(cta, ctaTitle));
+                });
+            } catch (e) {
+                console.log('mixpanel error');
+            }
+        });
+    }
+
+    function trackButtonCta() {
+        document.addEventListener('click', (e) => {
+            const allowedTags = ['BUTTON'];
+            if (!allowedTags.includes(e.target.tagName) && e.target.parentNode && !allowedTags.includes(e.target.parentNode.tagName)) {
+                return;
+            }
+
+            if (!e.target.className.includes('e-cta') && e.target.parentNode && !e.target.parentNode.className.includes('e-cta')) {
+                return;
+            }
+
+            //  data-not-default-mixpaneled="true"
+            if(e.target.dataset.notDefaultMixpaneled || (e.target.parentNode && e.target.parentNode.dataset.notDefaultMixpaneled)) {
+                return;
+            }
+
+            const ctaTitle = e.target.textContent.trim();
+            const defaultMixpanelAttributes = {
+                ClickedOn: 'CTA',
+                LinkTitle: ctaTitle,
+                CTAColor: getCtaColor(e.target),
+            };
+            const finalMixpanelAttributes = Object.assign({}, defaultMixpanelAttributes, getCustomMixpanelAttributes(e.target, ctaTitle));
+
+            etoroTracking.track(ctaClickEventName, finalMixpanelAttributes, {send_immediately: true});
+
+        });
+    }
+
+    const dom_cta_observer = new MutationObserver((mutations_list) => {
+        mutations_list.forEach((mutation) => {
+            mutation.addedNodes.forEach((addedNode) => {
+                if(!addedNode.tagName || !['DIV', 'SECTION', 'P', 'LI'].includes(addedNode.tagName)) {
+                    return;
+                }
+                if(addedNode.querySelector('a.e-cta') === null) {
+                    return;
+                }
+                addTrackToAnchorCta();
+            });
+        });
+    });
+
+    const config = {childList: true, subtree: true};
+    dom_cta_observer.observe(document.body, config);
+
+    document.addEventListener('DOMContentLoaded', addTrackToAnchorCta);
+    document.addEventListener('DOMContentLoaded', trackButtonCta);
+}
+
+
+/***/ }),
+/* 14 */
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ CTAlogOutFromAllDevices)
+/* harmony export */ });
+/*************************
+ * CTA "Log Out From All Devices"
+ ************************/
+
+// <button id="log_out_of_all_devices">Log Out of All Devices</button>
+
+
+function CTAlogOutFromAllDevices() {
+
+	const logoutCTA = document.getElementById("log_out_of_all_devices");
+	const successMessage = etoro_logout_from_all.success;
+	const missingTokenMessage = etoro_logout_from_all.missingToken;
+	const generalErrorMessage = etoro_logout_from_all.generalError;
+
+	if (!logoutCTA) {
+		return;
+	}
+
+	logoutCTA.addEventListener("click", function(e) {
+		e.preventDefault();
+
+		logoutCTA.disabled = true;
+
+		const urlParams = new URLSearchParams(window.location.search);
+		const newDeviceDetectedToken = urlParams.get("NewDeviceDetectedToken");
+
+		if (!newDeviceDetectedToken) {
+			appendMessage(missingTokenMessage);
+			logoutCTA.disabled = false;
+			return;
+		}
+
+		const xhr = new XMLHttpRequest();
+		xhr.open("POST", "/api/sts/oauth/v3/unauthorized-device", true);
+		xhr.setRequestHeader("Content-Type", "application/json");
+
+		xhr.onreadystatechange = function() {
+			if (xhr.readyState !== 4) {
+				return;
+			}
+
+			if (xhr.status < 300) {
+				appendMessage(successMessage, 'success');
+				logoutCTA.disabled = true; // Disable the button permanently on success
+				return;
+			}
+
+			try {
+				const response = JSON.parse(xhr.responseText);
+				if (response.errorMessage) {
+					appendMessage(getErrorMessage(response.errorMessage));
+				}
+			} catch (e) {
+				appendMessage(generalErrorMessage);
+			}
+
+			logoutCTA.disabled = false; // Re-enable the button if there's an error
+		};
+
+		const sanitizedNewDeviceDetectedToken = encodeURIComponent(newDeviceDetectedToken).replaceAll('%7C', '|');
+
+		if (sanitizedNewDeviceDetectedToken !== newDeviceDetectedToken) {
+			etoroLoggerApps.wp_etoro_site.send([{
+				Level: 'warn',
+				Message: 'newDeviceDetectedToken possibly corrupted',
+				Content: 'sanitizedNewDeviceDetectedToken: ' + sanitizedNewDeviceDetectedToken
+			}]);
+		}
+
+		xhr.send(JSON.stringify({ "ott": sanitizedNewDeviceDetectedToken }));
+	});
+
+
+	function appendMessage(message, messageType = 'error') {
+		let responseDiv = document.getElementById("response-message");
+
+
+		if (!responseDiv) {
+			responseDiv = document.createElement("div");
+			responseDiv.id = "response-message";
+
+			responseDiv.className = (messageType === 'success') ? 'success-message' : 'error-message';
+
+			// Append the div right below the button
+			logoutCTA.parentNode.insertBefore(responseDiv, logoutCTA.nextSibling);
+		}
+
+		const messageElement = document.createElement("p");
+		messageElement.innerHTML = message;
+
+		responseDiv.innerHTML = "";
+		responseDiv.appendChild(messageElement);
+	}
+
+	function getErrorMessage(errorMessage) {
+		const errorMessages = {
+			"Invalid Ott" : etoro_logout_from_all.invalidToken,
+		};
+
+		return errorMessages[errorMessage] || generalErrorMessage;
+	}
+
+}
+
+/***/ })
+/******/ 	]);
+/************************************************************************/
+/******/ 	// The module cache
+/******/ 	var __webpack_module_cache__ = {};
+/******/ 	
+/******/ 	// The require function
+/******/ 	function __webpack_require__(moduleId) {
+/******/ 		// Check if module is in cache
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		if (cachedModule !== undefined) {
+/******/ 			return cachedModule.exports;
+/******/ 		}
+/******/ 		// Create a new module (and put it into the cache)
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
+/******/ 			// no module.id needed
+/******/ 			// no module.loaded needed
+/******/ 			exports: {}
+/******/ 		};
+/******/ 	
+/******/ 		// Execute the module function
+/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
+/******/ 	
+/******/ 		// Return the exports of the module
+/******/ 		return module.exports;
+/******/ 	}
+/******/ 	
+/************************************************************************/
+/******/ 	/* webpack/runtime/compat get default export */
+/******/ 	(() => {
+/******/ 		// getDefaultExport function for compatibility with non-harmony modules
+/******/ 		__webpack_require__.n = (module) => {
+/******/ 			var getter = module && module.__esModule ?
+/******/ 				() => (module['default']) :
+/******/ 				() => (module);
+/******/ 			__webpack_require__.d(getter, { a: getter });
+/******/ 			return getter;
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	(() => {
+/******/ 		// define getter functions for harmony exports
+/******/ 		__webpack_require__.d = (exports, definition) => {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
+/******/ 			}
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	(() => {
+/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/make namespace object */
+/******/ 	(() => {
+/******/ 		// define __esModule on exports
+/******/ 		__webpack_require__.r = (exports) => {
+/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 			}
+/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/************************************************************************/
+var __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
+(() => {
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _window_helpers__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(1);
+/* harmony import */ var _window_helpers__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_window_helpers__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _modernizr__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(2);
+/* harmony import */ var _modernizr__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_modernizr__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _header__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(3);
+/* harmony import */ var _lang_chooser__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(4);
+/* harmony import */ var _mobile_menu__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(5);
+/* harmony import */ var _main_header_search__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(7);
+/* harmony import */ var _shadows_on_scroll__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(8);
+/* harmony import */ var _header_academy_search__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(9);
+/* harmony import */ var _menu__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(10);
+/* harmony import */ var _smooth_anchor_scroll__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(11);
+/* harmony import */ var _content_visibility_by_country__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(12);
+/* harmony import */ var _tracking__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(13);
+/* harmony import */ var _logout_from_all_devices__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(14);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(0,_header__WEBPACK_IMPORTED_MODULE_2__["default"])();
+(0,_mobile_menu__WEBPACK_IMPORTED_MODULE_4__["default"])();
+(0,_menu__WEBPACK_IMPORTED_MODULE_8__["default"])();
+(0,_tracking__WEBPACK_IMPORTED_MODULE_11__["default"])();
+(0,_logout_from_all_devices__WEBPACK_IMPORTED_MODULE_12__["default"])();
+
+try {
+    (0,_header_academy_search__WEBPACK_IMPORTED_MODULE_7__["default"])();
+} catch (e) {
+    console.log('academyHeaderSearchComponent error', e);
+}
+
+(0,_shadows_on_scroll__WEBPACK_IMPORTED_MODULE_6__["default"])(".shadows-on-scroll");
+
+document.addEventListener("DOMContentLoaded", function() {
+    (0,_lang_chooser__WEBPACK_IMPORTED_MODULE_3__["default"])();
+    (0,_main_header_search__WEBPACK_IMPORTED_MODULE_5__["default"])();
+    (0,_smooth_anchor_scroll__WEBPACK_IMPORTED_MODULE_9__["default"])({
+        offset: getOffsetForElements,
+        excludes: ['e-media-popup'],
+    });
+    (0,_content_visibility_by_country__WEBPACK_IMPORTED_MODULE_10__["default"])();
+});
+
+})();
+
+/******/ })()
+;
+//# sourceMappingURL=main.js.map

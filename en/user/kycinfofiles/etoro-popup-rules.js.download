@@ -1,0 +1,45 @@
+(function () {
+/*
+*  paths: Symbol "*" means all path which contain this path. Doesn't support wildchar pattern, just simple String.includes() function used.
+*
+*  Without Symbol "*" means exact match of the path.
+*
+* Example of the rule:
+* {
+            name : "belgiumPopup",
+            country : [Belgium],
+            paths : ['/crypto/', '/trading/'],
+            languages : ['nl', 'fr']
+          },
+* Each property is mandatory!
+* */
+    if (window.eToroPopupRules) {
+        return;
+    }
+
+    const UK = 218;
+    const UAE = 217;
+    const Belgium = 19;
+
+    window.eToroPopupRules = [
+        {
+            name : "belgiumPopup",
+            country : [Belgium],
+            paths : ['*/crypto/', '*/trading/'],
+            languages : ['nl', 'fr']
+        },
+        {
+            name : "moneyUKPopup",
+            country : [UK],
+            paths : ['/money/', '/trading/currency-accounts/'],
+            languages : []
+        },
+        {
+            name : "moneyUAEPopup",
+            country : [UAE],
+            paths : ['/money/'],
+            languages : []
+        }
+    ];
+
+}());

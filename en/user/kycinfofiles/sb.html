@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<!-- saved from url=(0113)https://etoro-px.s3-eu-west-1.amazonaws.com/customer-service/account-verification/?domain=www.etoro.com&referrer= -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+		<style>
+			iframe {
+				width:1px;
+				height : 1px
+			}
+		</style>
+		<script>
+		
+				(function () {
+					//init
+					var urlParams = window.firstQuery = {};
+					var guid,
+					    match,
+						pl     = /\+/g,  // Regex for replacing addition symbol with a space
+						search = /([^&=]+)=?([^&]*)/g,
+						decode = function (s) { return decodeURIComponent(s.replace(pl, " ")); },
+						parseObj = function(s){
+							var r = s;
+							try {
+								r = JSON.parse(r);
+							}catch(err){
+
+							}
+							return r
+						},
+						query  = window.location.search.substring(1);
+
+					while (match = search.exec(query))
+					   urlParams[decode(match[1])] = parseObj(decode(match[2]));
+
+				    guid = urlParams.guid || "";
+					//prepare
+					var windowParams = urlParams.windowParams;
+					if (windowParams)
+						for (var key in windowParams){
+							var value = windowParams[key];
+							if (!window[key]){
+								window[key] = value;
+							}
+						}
+
+					if (urlParams.target){
+						saveHistory(urlParams.target);
+					}
+
+					var conversationGuid;
+
+					//load
+					var pixels = urlParams.pixels;
+					function renderScript(body , scriptText){
+						scriptText = scriptText.replace(/http:/gi, 'https:');
+
+						var iframe = document.createElement('iframe');
+
+						body.appendChild(iframe);
+						iframe.contentWindow.document.open();
+						iframe.contentWindow.document.write('<html><body>' + scriptText + '</body></html>');
+					}
+					function renderImage(body , imageUrl){
+						imageUrl = imageUrl.replace(/http:/gi, 'https:');
+
+						var iframe = document.createElement('iframe');
+
+						body.appendChild(iframe);
+						iframe.contentWindow.document.open();
+						iframe.contentWindow.document.write('<html><img src="' + imageUrl + '"/></html>');
+					}
+
+					function loadPixelsList(pixels){
+						pixels = parseObj(pixels);
+						body = document.body;
+						if (body && pixels)
+							for (var i =0; i < pixels.length ; i++){
+									var pixel = pixels[i];
+									switch (pixel.Type) {
+										case 'JavaScript':
+										case 'Html':
+											renderScript(body, pixel.Data || "");
+											break;
+										default:
+										case 'Image':
+											renderImage(body, pixel.Data || "");
+											break;
+									}
+							}
+					}
+
+
+					window.loadPixels = function(){
+						loadPixelsList(pixels);
+					}
+					function addEvent(){
+						window[window.attachEvent ? 'attachEvent' : 'addEventListener'].apply(this,arguments);
+					}
+					function isAllowedDomain(domain){
+						var regex = /.*(etoro\.com(\.cn)?|localhost|marketing\.etorostatic\.com)$/g;	 
+						return regex.test(domain);
+					}
+					function saveHistory(url){
+						if(history && history.replaceState){
+							history.replaceState(null, null, url);
+						}else if (location && location.hash){
+							location.hash = "#" + url;
+						}
+						console.log('SB location: ',location.pathname+location.search);
+					}
+					function getOriginDomain(url){ 
+						var domain;
+						if (url.indexOf("://") > -1) {
+							domain = url.split('/')[2];
+						}
+						else {
+							domain = url.split('/')[0];
+						}
+						domain = domain.split(':')[0];
+						return domain;
+					}
+					function onMessage(event){
+						var domain = getOriginDomain(event.origin);
+						
+						if (!isAllowedDomain(domain)){
+							console.warn('Parent domain "'+domain+'" is not allowed');
+							return;
+						}
+						if (!event.data)return;
+						var data = parseObj(event.data);
+						switch (data.type){
+							case "pixels":
+								conversationGuid = data.guid;
+								window.parent.postMessage(JSON.stringify({
+									type : "pixelsLoaderAccepted" + conversationGuid
+								}), '*');
+								loadPixelsList(data.pixels);
+								break;
+							case "historyChange":
+							console.log("GOT  " +  data.path);
+								if(data.path)
+									saveHistory(data.path);
+							break;
+
+						}
+					}
+					addEvent('onmessage' , onMessage);
+					addEvent('message' , onMessage);
+					window.parent.postMessage(JSON.stringify({
+							type : "pixelsLoaderReady" + guid
+						}), '*');
+						
+
+				})();
+		</script>
+	</head>
+	<body onload="loadPixels()">
+
+	
+
+</body></html>

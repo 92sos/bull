@@ -1,0 +1,450 @@
+"use strict";
+(function(){
+    function OneLinkWithReferrals () {
+
+        const _this = this;
+        _this.isDebugEnabled = undefined;
+
+        _this.isDebugOn = function() {
+
+            if (typeof _this.isDebugEnabled !== 'undefined') {
+                return _this.isDebugEnabled;
+            }
+            const matches = document.cookie.match(new RegExp(
+                "(?:^|; )" + 'lmOneLinkDebug' + "=([^;]*)"
+            ));
+            _this.isDebugEnabled = !!(matches && matches[1]);
+            return _this.isDebugEnabled;
+        };
+
+
+        // log works only if lmOneLinkDebug set
+        const log = (_this.isDebugOn()) ? console.log.bind(window.console) : () => {};
+
+        let state = '';
+
+        const isFromTaboola = function() {
+            const currentPageURL = new URL(location);
+            const pid = currentPageURL.searchParams.get('pid');
+            return pid === 'taboola_int';
+        };
+
+        const getCookie = function( name ) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split( `; ${name}=` );
+            if (parts.length === 2) {
+                return parts.pop().split( ';' ).shift();
+            }
+        }
+
+        const setCookie = function(name, value, options = {}) {
+
+            options = {
+                path: '/',
+                'max-age': 2592000,
+                ...options
+            };
+
+            if (options.expires instanceof Date) {
+                options.expires = options.expires.toUTCString();
+            }
+
+            let updatedCookie = encodeURIComponent(name) + '=' + encodeURIComponent(value);
+
+            for (let optionKey in options) {
+                updatedCookie += '; ' + optionKey;
+                let optionValue = options[optionKey];
+                if (optionValue !== true) {
+                    updatedCookie += '=' + optionValue;
+                }
+            }
+
+            document.cookie = updatedCookie;
+        };
+
+        /*
+         * A trick to detect when user agreed to track by Google Analytics.
+         * when User gives a cookie consent then window.gaGlobal.from_cookie is set to true.
+         */
+        const trackChangesInGACookie = () => {
+            _this.gaCookieValue = undefined;
+
+            _this.marketingGA = { ...window.gaGlobal } || {} ;
+
+            Object.defineProperties(window, {
+                gaGlobal: {
+                    enumerable: true,
+                    get: function() {
+                        return _this.marketingGA;
+                    },
+                    set: function(val) {
+                        _this.marketingGA = val;
+                        if (val.from_cookie && val.from_cookie === true && !_this.gaCookieValue) {
+                            _this.gaCookieValue = getCookie('_ga');
+
+                            if (typeof _this.gaCookieValue === 'undefined' ) {
+                                console.error('_ga Cookie not set');
+                            }
+
+                            //console.log('@@@ we set a Google Analytics Cookie!!!', val.vid);
+
+                            const event = new CustomEvent('etoro-ga-set');
+                            window.dispatchEvent(event);
+                        }
+                    }
+                }
+            });
+        };
+
+        trackChangesInGACookie();
+
+        const getTrackingParams = function() {
+            const trackingParams = {
+                referral: getCookie('marketing_referral'),
+                serial: getCookie('marketing_serial'),
+            };
+
+            if (trackingParams.referral || trackingParams.serial) {
+                log('[One]' + state + '[cookie] get marketing_referral=' + trackingParams.referral + ' marketing_serial=' + trackingParams.serial);
+            }
+
+            if (isFromTaboola()) {
+                log('[One]' + state + '[URL] Taboola pid=taboola_int');
+            }
+
+            const currentPageURL = new URL(location);
+
+            let urlReferral = currentPageURL.searchParams.get('utm_source');
+
+            if (urlReferral) {
+                log('[One]' + state + '[URL] utm_source=' + urlReferral);
+
+                urlReferral = urlReferral.substring(0, 400);
+
+                if (!isFromTaboola()) {
+                    log('[One]' + state + '[cookie] set marketing_referral=' + urlReferral);
+                    setCookie('marketing_referral', urlReferral, { 'max-age': 2592000 });
+                }
+
+                trackingParams.referral = urlReferral;
+
+                let urlSerial = currentPageURL.searchParams.get('utm_serial');
+
+                if (urlSerial) {
+                    urlSerial = urlSerial.substring(0, 400);
+
+                    if (!isFromTaboola()) {
+                        log('[One]' + state + '[cookie] set from url utm_serial => marketing_serial=' + urlSerial);
+                        setCookie('marketing_serial', urlSerial, { 'max-age': 2592000 });
+                    }
+                    trackingParams.serial = urlSerial;
+                } else if (!isFromTaboola()) {
+                    log('[One]' + state + '[cookie] set empty marketing_serial');
+                    // if utm_source exists but utm_serial does not, remove the serial cookie
+                    setCookie('marketing_serial', '', {'max-age': -1});
+                    trackingParams.serial = undefined;
+                }
+            }
+
+            return trackingParams;
+        };
+
+        _this.trackingParams = getTrackingParams();
+
+        const states = {
+            onelinkLoaded : false,
+            scheduledLinkProcessing : false,
+            windowLoaded : false,
+            domLoaded : false,
+            gaLoaded : false,
+            affCookieLoaded : false,
+        };
+
+        const appsflyerChangedState = function() {
+            document.dispatchEvent(new CustomEvent('etoro-appsflyer-state-changed'));
+        };
+
+        const getSeoOrganicTrackerParams = function(seoCookie) {
+            if (!seoCookie) {
+                return false;
+            }
+
+            const seoParams = new URLSearchParams(seoCookie);
+
+            if (!seoParams.has('AffiliateID')) {
+                return false;
+            }
+
+            const subAffiliateIDParts = seoParams.get('SubAffiliateID').split(' | ');
+
+            let organicTracker = 'AFFID_' + seoParams.get('AffiliateID');
+
+            if (subAffiliateIDParts[0]) {
+                organicTracker += '_AffwizclickID_' + subAffiliateIDParts[0];
+            }
+
+            return organicTracker;
+        };
+
+        const getCleanOneLink = function(url) {
+            const incomingURL = new URL(url);
+
+            if (incomingURL.href.includes('2615279504/3ff5f19f')) {
+                incomingURL.href = incomingURL.href.replace('/3ff5f19f', '');
+                return incomingURL.toString();
+            }
+
+            return url;
+        };
+
+        const getGAHashed = async function() {
+            if (_this.gaHashed) {
+                log('@@@ from cache hash', _this.gaHashed);
+                return _this.gaHashed;
+            }
+
+            const ga = getCookie('_ga');
+            if (!ga) {
+                return null;
+            }
+
+            //https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest#converting_a_digest_to_a_hex_string
+            async function digestMessage(message) {
+                const msgUint8 = new TextEncoder().encode(message);
+                const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                const hashHex = hashArray
+                    .map((b) => b.toString(16).padStart(2, "0"))
+                    .join(""); // convert bytes to hex string
+                return hashHex;
+            }
+
+            let hashed;
+
+            try {
+                hashed = await digestMessage(ga);
+                log('@@@ calculate hash', hashed, _this.gaHashed);
+            } catch (e) {
+                return null;
+            }
+
+            _this.gaHashed = hashed;
+            return hashed;
+        };
+
+        const getMedium = function(state) {
+            let medium = getCookie('marketing_medium');
+            const currentPageURL = new URL(location);
+            let urlMedium = currentPageURL.searchParams.get('utm_medium');
+
+            if (urlMedium) {
+                urlMedium = urlMedium.substring(0, 400);
+
+                if (!isFromTaboola() && urlMedium !== medium) {
+                    log('[One]' + state + '[cookie] override &utm_medium => marketing_medium=' + urlMedium);
+                    setCookie('marketing_medium', urlMedium, { 'max-age': 2592000 });
+                }
+                medium = urlMedium;
+            }
+
+            //fallback to default value.
+            if (!medium) {
+                medium = 'utm_medium';
+            }
+
+            return medium;
+        };
+
+        const scheduleLinkProcessing = function() {
+            if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                states.domLoaded = true;
+                state = 'dom-already-loaded';
+                log('[One][State] dom already loaded');
+                appsflyerChangedState();
+            } else {
+                document.addEventListener('DOMContentLoaded', function(){
+                    states.domLoaded = true;
+                    state = 'dom-loaded';
+                    log('[One][State] schedule on dom loaded');
+                    appsflyerChangedState();
+                });
+            }
+
+            window.addEventListener('load', function() {
+                states.windowLoaded = true;
+                state = 'window-loaded';
+                log('[One]' + state + '[State] window loaded');
+                appsflyerChangedState();
+            });
+            window.addEventListener('etoro-ga-set', function() {
+                states.gaLoaded = true;
+                state = 'ga-loaded';
+                log('[One]' + state + '[State] GA set');
+                appsflyerChangedState();
+            });
+
+            _this.seoCookie = getCookie('AffiliateWizAffiliateID');
+            if (_this.seoCookie) {
+                states.affCookieLoaded = true;
+                state = 'seo-cookie-exists';
+                log('[One]' + state + '[State] seoCookie already exists');
+                appsflyerChangedState();
+            }
+
+            document.addEventListener('seo-cookie-set', function() {
+                _this.seoCookie = getCookie('AffiliateWizAffiliateID');
+                states.affCookieLoaded = true;
+                state = 'seo-cookie-set';
+                log('[One]' + state + '[State] seoCookie set');
+                appsflyerChangedState();
+            });
+        };
+
+        /**
+         * @param {string} originalHref
+         * @param {string} defaultMedium
+         * @param {string} ga_hashed
+         */
+        const getOneLink = function(originalHref, defaultMedium, ga_hashed) {
+            const afCustom = [{ paramKey: 'af_ss_ui', defaultValue: 'true' }];
+
+            afCustom.push({ paramKey: 'af_siteid', keys: ['af_siteid'], defaultValue: '' });
+            afCustom.push({ paramKey: 'af_ad_id', keys: ['af_ad_id'], defaultValue: '' });
+            afCustom.push({ paramKey: 'clickid', keys: ['clickid'], defaultValue: '' });
+
+            if (ga_hashed) {
+                afCustom.push({ paramKey: 'ga_hashed', keys: ['ga_hashed'], defaultValue: ga_hashed });
+            }
+
+            const oneLinkNew = window.AF_SMART_SCRIPT.generateOneLinkURL({
+                oneLinkURL: getCleanOneLink(originalHref),
+                afParameters: {
+                    mediaSource: { keys: ['pid', 'utm_medium'], defaultValue: defaultMedium },
+                    campaign: { keys: ['utm_source'], defaultValue: _this.trackingParams.referral },
+                    afCustom: afCustom
+                }
+            });
+
+            return oneLinkNew.clickURL;
+        };
+
+        /**
+         * @param {string} clickURL generated OneLink URL.
+         * @param {string} prevUrl previous URL state.
+         * @param {number} i index of the link if exists.
+         */
+        const getModifiedUrl = function (clickURL, prevUrl, i = 0) {
+            const newHref = new URL(clickURL);
+
+            newHref.searchParams.set('af_click_lookback', '60d');
+
+            // gets from utm_medium or from pid query param. Provided by 'generateOneLinkURL' function behaviour.
+            const generatedCParam = newHref.searchParams.get('c');
+
+            // check if we have organic seo cookie set - then set organic params for url.
+            if (!generatedCParam && _this.seoOrganicTracker) {
+                newHref.searchParams.set('pid', 'organic');
+                newHref.searchParams.set('c', _this.seoOrganicTracker);
+                const urlInfo = (prevUrl !== newHref.toString()) ? 'newUrl=' + newHref : 'no-change';
+                log('[One]' + state + '['+ i +'][SEO] tracker=' + _this.seoOrganicTracker + ' Organic SEO cookie found, ' + urlInfo);
+            }
+
+            if (generatedCParam && !generatedCParam.startsWith('AFFID_'))  {
+                let extendedTracker = 'AFFID_' + generatedCParam;
+
+                if (_this.trackingParams.serial) {
+                    extendedTracker += '_AffwizclickID_' + _this.trackingParams.serial;
+                }
+
+                newHref.searchParams.set('c', extendedTracker);
+                const urlInfo = (prevUrl !== newHref.toString()) ? 'newUrl=' + newHref : 'no-change';
+                log('[One]' + state + '['+ i +'][URL] tracker=' + extendedTracker + ' URL/marketing_ cookie found, ' + urlInfo);
+            }
+
+            return newHref.toString();
+        };
+
+        const applyReferralForLinks = async function(state) {
+            log('[One]' + state + '[State] applyReferralForLinks');
+
+            if (!window.AF_SMART_SCRIPT) {
+                return;
+            }
+
+            const ga_hashed = await getGAHashed();
+
+            _this.seoOrganicTracker = getSeoOrganicTrackerParams(_this.seoCookie);
+            log("seoOrganicTracker=", _this.seoOrganicTracker);
+
+            const defaultMedium = getMedium(state);
+
+            const allLinks = document.querySelectorAll('a[href*="etoro.onelink.me"]');
+
+            for (let i = 0; i < allLinks.length; i++) {
+
+                if (!allLinks[i].originalHref) {
+                    allLinks[i].originalHref = allLinks[i].href;
+                }
+
+                const oneLinkUrl = getOneLink(allLinks[i].originalHref, defaultMedium, ga_hashed);
+
+                if (!oneLinkUrl) {
+                    continue;
+                }
+
+                allLinks[i].href = getModifiedUrl(oneLinkUrl, allLinks[i].href, i);
+            }
+        };
+
+        document.addEventListener('etoro-appsflyer-state-changed', function() {
+            if (!states.onelinkLoaded) {
+                return;
+            }
+
+            if (!states.scheduledLinkProcessing) {
+                states.scheduledLinkProcessing = true;
+                scheduleLinkProcessing();
+            }
+
+            log('[One][State] applyReferralForLinks state='+ state);
+            applyReferralForLinks(state);
+        });
+
+        const injectAppsFlyer = function() {
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://onelinksmartscript.appsflyer.com/onelink-smart-script-latest.js';
+            script.async = true;
+            document.body.appendChild(script);
+            script.onload = function() {
+                states.onelinkLoaded = true;
+                state = 'one-js-loaded';
+                appsflyerChangedState();
+            };
+
+        };
+
+        if (!window.AF_SMART_SCRIPT) {
+            injectAppsFlyer();
+        } else {
+            states.onelinkLoaded = true;
+            appsflyerChangedState();
+        }
+
+    }
+
+    new OneLinkWithReferrals();
+})();
+
+
+/*
+depends on:
+- https://onelinksmartscript.appsflyer.com/onelink-smart-script-latest.js
+- DOMContentLoaded event
+- etoro-ga-set event ***
+- https://marketing.etorostatic.com/others/general/js/seo.js ***
+- seo-cookie-set event ***
+load event (rerun again, but it could be before other events triggered)
+*** - could be or could not be (blocked by adblocker or so )
+
+*/

@@ -1,0 +1,78 @@
+(function () {
+	function showBannerTemplate(container, templateId) {
+		const bannerTemplate = document.getElementById(templateId);
+		if (!bannerTemplate || !container) {
+			return;
+		}
+
+		container.append(bannerTemplate.content);
+	}
+
+	function addTrackingToCta(
+		ctaSelector,
+		message = 'Language Banner - Click Continue'
+	) {
+		etoroTracking.track_link(ctaSelector, message, function () {
+			const location = this.closest('.lang-continue-bar')
+				? this.closest('.lang-continue-bar').dataset.bannerLocation
+				: undefined;
+
+			return {
+				bannerLocation: location,
+			};
+		});
+	}
+
+	function bannersInit() {
+		const topFixedContent = document.getElementById('topfixed-content');
+
+		if (!topFixedContent) {
+			return;
+		}
+
+		// 218 - it is code UK country
+		if (
+			window.eToroMarketingData.countryId === 218 &&
+			window.location.href.indexOf('en-us') !== -1
+		) {
+			showBannerTemplate(topFixedContent, 'uk-banner');
+			addTrackingToCta('#uk-continue');
+		}
+		// 12 - it is code Australia country
+		if (
+			window.eToroMarketingData.countryId === 12 &&
+			window.location.href.indexOf('/au/') === -1
+		) {
+			showBannerTemplate(topFixedContent, 'au-banner');
+			addTrackingToCta('#au-continue');
+		}
+
+		// 219 - it is code USA country
+		if (
+			window.eToroMarketingData.countryId === 219 &&
+			window.location.href.indexOf('en-us') === -1
+		) {
+			showBannerTemplate(topFixedContent, 'us-banner');
+			addTrackingToCta('#us-continue');
+		}
+
+		const closeBtn = document.getElementById('lang-close');
+
+		if (!closeBtn) {
+			return;
+		}
+
+		closeBtn.addEventListener('click', function (e) {
+			e.preventDefault();
+			const location = e.target.closest('.lang-continue-bar')
+				? e.target.closest('.lang-continue-bar').dataset.bannerLocation
+				: undefined;
+			etoroTracking.track('Language Banner - Click Cancel (X)', {
+				bannerLocation: location,
+			});
+			e.target.closest('.lang-continue-bar').remove();
+		});
+	}
+
+	document.addEventListener('definedCountryAndRegulation', bannersInit);
+})();
